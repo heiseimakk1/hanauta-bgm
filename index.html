@@ -58,14 +58,13 @@ body.calm .b.down{transform:none}body.calm .b.shake{animation:none;filter:bright
 .st{display:flex;flex-direction:column;gap:5px}
 .road{position:relative;height:40px;flex-shrink:0;border:2px solid var(--line);background:#0d0c20}
 .road.go{cursor:pointer}#endLbl{position:absolute;right:6px;top:3px;font-size:11px;color:var(--victory);pointer-events:none}
-#recS{position:fixed;inset:0;z-index:30;background:#0d0c20;display:flex;flex-direction:column}
-#recS .rtop{position:relative;flex:1;min-height:0}#recCv{position:absolute;inset:0;width:100%;height:100%;display:block}
-#recS .x{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
-#recS .rpanel{background:var(--bg);border-top:2px solid var(--line);padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-#recBeat{display:flex;gap:10px;justify-content:center;min-height:22px}#recBeat i{width:20px;height:20px;border:2px solid var(--line);display:block}#recBeat i.one{border-color:var(--hi)}#recBeat i.on{background:var(--hi);border-color:var(--hi)}#recBeat i.on.cnt{background:#f3f0ff;border-color:#f3f0ff}
-#recMsg{text-align:center;min-height:24px;margin:8px 0 2px;font-size:15px;color:var(--dim)}#recMsg b{font-weight:400;color:#f3f0ff;font-size:20px}
-#recS .rbpm{align-items:center}#recS .rbpm span{min-width:48px;text-align:center;font-size:16px}
-#recGo.stop{background:#ff5a4e;color:#fff}
+@keyframes rpop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.recpop{border:2px solid var(--hi);background:var(--panel);padding:10px 12px;animation:rpop .16s ease-out}
+.recpop .ropt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.recpop .ropt b{font-weight:400;font-size:14px}
+.recpop .rbpm{align-items:center}.recpop .rbpm span{min-width:44px;text-align:center;font-size:15px}
+.recpop .rmsg{margin:2px 0 8px;font-size:13px;color:var(--dim);line-height:1.45}.recpop .rmsg b{font-weight:400;color:#f3f0ff;font-size:16px}
+.recpop .row .chip{flex:1}.recpop .rgo{background:var(--hi);color:#13122a}.recpop .rgo.stop{background:#ff5a4e;color:#fff}
+@media(prefers-reduced-motion:reduce){.recpop{animation:none}}
 #endS{position:fixed;inset:0;z-index:40;background:#0d0c20}#endS canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #endS .x{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2;opacity:.75}
 #endTap{position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));text-align:center;color:#aaa6d8;font-size:14px;animation:blinkE 1.2s steps(2) infinite}@keyframes blinkE{50%{opacity:.2}}
@@ -192,6 +191,14 @@ body.editing .tag{right:auto;max-width:50%}
     <div class="etop"><button class="b" data-act="eUndo" data-sfx="back" data-i="eUndo">戻す</button><button class="b ok" data-act="eDone" data-sfx="ok" data-i="eDone">完了</button></div>
     <div class="etb"><button class="b" data-act="ePrev" aria-label="prev">‹</button><button class="b" data-act="eNext" aria-label="next">›</button><button class="b" data-act="eDown" aria-label="down">↓</button><button class="b" data-act="eUp" aria-label="up">↑</button><button class="b" data-act="eSplit" data-i="eSplit">分割</button><button class="b" data-act="eJoin" data-i="eJoin">結合</button><button class="b" data-act="eDel" data-i="eDel">削除</button></div>
     <div class="busy hidden" id="busy"><div><div id="busyTxt"></div><div class="bar"><i id="busyBar"></i></div></div></div></div>
+  <div class="recpop hidden" id="recPop">
+    <div id="recOpts">
+      <div class="ropt"><b data-i="meterT">拍子</b><div class="seg" id="segRecMeter"><button class="b" data-act="recMeter" data-v="8" data-i="m4">4拍子</button><button class="b" data-act="recMeter" data-v="6" data-i="m3">3拍子</button><button class="b" data-act="recMeter" data-v="0" data-i="mAuto">おまかせ</button></div></div>
+      <div class="ropt" id="recTempoRow"><b data-i="tempo">テンポ</b><div class="seg rbpm"><button class="b" data-act="recBpm" data-v="-5" aria-label="slower">−</button><span id="recBpmVal">100</span><button class="b" data-act="recBpm" data-v="5" aria-label="faster">＋</button></div></div>
+    </div>
+    <p class="rmsg" id="recMsg"></p>
+    <div class="row"><button class="chip b" data-act="recClose" data-sfx="back" id="recCancel" data-i="cancel">やめる</button><button class="chip b rgo" id="recGo" data-act="recGo" data-sfx="ok" data-i="recGo">録音スタート</button></div>
+  </div>
   <div class="row">
     <button class="chip b" id="tempoChip" data-act="tempo" data-sfx="open"><small data-i="tempo">テンポ</small><span id="tempoVal">—</span></button>
     <button class="chip b" id="keyChip" data-act="key" data-sfx="open"><small data-i="key">調</small><span id="keyVal">—</span></button>
@@ -233,7 +240,7 @@ body.editing .tag{right:auto;max-width:50%}
     <button class="danger b" data-act="clearHist" data-sfx="tap"><span data-i="clear">履歴を消す</span><small data-i="clearD">保存したメロディを全部消します（元に戻せません）</small></button>
     <button class="more b" data-act="allOpen" data-sfx="tap" style="opacity:.5"><span data-i="allOpen">全部開放（開発用）</span><span>›</span></button>
     <button class="ghost b" data-act="toTitle" data-sfx="back" data-i="toTitle">タイトルにもどる</button>
-    <div class="ver">鼻歌ゲームBGM v0.18</div>
+    <div class="ver">鼻歌ゲームBGM v0.19</div>
   </div>
   <button class="big b" data-act="close" data-sfx="close" data-i="back">もどる</button>
 </div></div>
@@ -297,20 +304,6 @@ body.editing .tag{right:auto;max-width:50%}
   <button class="ghost b" data-act="tapClose" data-sfx="back" data-i="cancel">やめる</button>
 </div></div>
 
-<!-- RECORDING -->
-<div id="recS" class="hidden">
-  <div class="rtop"><canvas id="recCv"></canvas><button class="x b" data-act="recClose" data-sfx="close" aria-label="close">×</button></div>
-  <div class="rpanel">
-    <div class="rbeat" id="recBeat"></div>
-    <div class="rmsg" id="recMsg"></div>
-    <div id="recOpts">
-      <div class="opt"><div class="t"><b data-i="meterT">拍子</b><small id="recMeterD"></small></div><div class="seg" id="segRecMeter"><button class="b" data-act="recMeter" data-v="8" data-i="m4">4拍子</button><button class="b" data-act="recMeter" data-v="6" data-i="m3">3拍子</button><button class="b" data-act="recMeter" data-v="0" data-i="mAuto">おまかせ</button></div></div>
-      <div class="opt" id="recTempoRow"><div class="t"><b data-i="recTempo">メトロノームの速さ</b></div><div class="seg rbpm"><button class="b" data-act="recBpm" data-v="-5" aria-label="slower">−</button><span id="recBpmVal">100</span><button class="b" data-act="recBpm" data-v="5" aria-label="faster">＋</button></div></div>
-    </div>
-    <button class="big b" id="recGo" data-act="recGo" data-sfx="ok" data-i="recGo">録音スタート</button>
-  </div>
-</div>
-
 <!-- ENDING -->
 <div id="endS" class="hidden"><canvas id="endCv"></canvas><button class="x b" id="endX" data-sfx="close" aria-label="close">×</button><div id="endTap" class="hidden" data-i="endTap">タップでもどる</div></div>
 
@@ -346,7 +339,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* ================= TEXT (ja / en) ================= */
 const L={
 title:['鼻歌ゲームBGM','Hum to Game BGM'],tagline:['あなたの入れた鼻歌が、ゲームのBGMになる。','Your humming becomes the music of a game.'],
-tapStart:['タップで はじめる','Tap to start'],tempo:['テンポ','Tempo'],key:['調','Key'],melody:['メロディ','Melody'],rec:['録音','Record'],mAuto:['おまかせ','Auto'],recTempo:['メトロノームの速さ','Metronome tempo'],recGo:['録音スタート','Start recording'],recStopB:['止める','Stop'],recMic:['マイクを準備しています…','Getting the mic ready…'],recHint:['声を出すと、上に音の高さが出ます','Hum and your pitch shows up above'],recHintAuto:['好きなテンポで歌ってください。拍子とテンポはあとで自動で決めます','Hum at any tempo. Beat and tempo are worked out afterwards'],recHintBeat:['1小節ぶんカウントしてから録音が始まります。ヘッドホンがおすすめ','You get one bar of count-in, then it records. Headphones help'],recCount:['カウント {0}','Count {0}'],recSing:['<b>歌って！</b> {0}','<b>Hum!</b> {0}'],recFree:['<b>録音中</b> {0}','<b>Recording</b> {0}'],file:['ファイル','File'],histIn:['履歴','History'],
+tapStart:['タップで はじめる','Tap to start'],tempo:['テンポ','Tempo'],key:['調','Key'],melody:['メロディ','Melody'],rec:['録音','Record'],mAuto:['おまかせ','Auto'],recTempo:['メトロノームの速さ','Metronome tempo'],recGo:['録音スタート','Start recording'],recStopB:['止める','Stop'],recMic:['マイクを準備しています…','Getting the mic ready…'],recHint:['声を出すと、上に音の高さが出ます','Hum and your pitch shows up above'],recHintAuto:['好きなテンポで歌ってください。拍子とテンポはあとで自動で決めます','Hum at any tempo. Beat and tempo are worked out afterwards'],recHintBeat:['スタートでメトロノームが鳴ります。好きなタイミングで歌い出してOK。ヘッドホンがおすすめ','Start sets the metronome going. Come in whenever you like. Headphones help'],recNow:['<b>録音中</b> {0}　好きなタイミングでどうぞ','<b>Recording</b> {0} — come in whenever you like'],recFree:['<b>録音中</b> {0}','<b>Recording</b> {0}'],file:['ファイル','File'],histIn:['履歴','History'],
 settings:['設定','Settings'],paused:['再生を止めました','Playback stopped'],secSound:['音','Sound'],vMaster:['全体の音量','Master volume'],vMasterD:['このページの音すべて','Every sound on this page'],
 vMusic:['曲の音量','Music volume'],vMusicD:['作った曲と、メロディの確認音','Generated tracks and the melody preview'],vUi:['画面の操作音','Interface sounds'],vUiD:['ボタンを押した時の「コッ」「ピッ」','The clicks and blips when you press buttons'],
 secAna:['聞き取り','Listening'],grid:['リズムの細かさ','Rhythm detail'],gridD:['「細かい」は速い動きも拾うが、声のゆれも音符になりやすい','"Fine" catches fast runs, but wobbles in your voice may turn into notes too'],g8:['ふつう','Normal'],g16:['細かい','Fine'],
@@ -835,7 +828,7 @@ function melRender(){const M=st.mel,S_=new Song(M.bpm,M.nb,0,0.6,M.bb||8);S_.lea
   for(let b=0;b<M.nb;b++)for(let q=0;q<S_.bb/2;q++)S_.drum(S_.at(b,q),q===0?'rim':'hat',q===0?0.5:0.25);
   return S_.mix();}
 function renderFor(id){return id==='mel'?melRender():getRender(id);}
-async function playTrack(id){if(!isOpen(trackIdx(id))){ui('deny');toast(tr('lockWhy'));return;}if(!st.mel){toast(tr('needMel'));return;}if(st.playing===id){stopPlay();return;}
+async function playTrack(id){if(typeof REC!=="undefined"&&REC.active)REC.close();if(!isOpen(trackIdx(id))){ui('deny');toast(tr('lockWhy'));return;}if(!st.mel){toast(tr('needMel'));return;}if(st.playing===id){stopPlay();return;}
   if(!st.renders[id]){busy(tr('making'),0.4);await tick0();await tick0();}try{const R=getRender(id);busy(null);playBuf(R,id);}catch(e){busy(null);console.error(e);toast('error');}}
 function playMelody(){if(!st.mel){ui('deny');toast(tr('needMel'));return;}if(st.playing==='mel'){stopPlay();return;}playBuf(melRender(),'mel');}
 // after a tempo / key / rhythm change: keep playing from the same bar with the new version,
@@ -985,63 +978,56 @@ async function toggleRec(){REC.open();return;if(rec){rec.stop();return;}
     const blob=new Blob(chunks,{type:mr.mimeType||'audio/mp4'});analyzeAudio(await blob.arrayBuffer(),tr('recTag'));};
   mr.start();}
 
-/* ================= RECORDING SCREEN: pick a meter, record against a metronome, and watch your pitch as you hum ================= */
-const REC=(()=>{const el=$('#recS'),cv=$('#recCv');let on=false,stream=null,src=null,proc=null,sink=null,raf=0,state='idle',pcm=[],sr=48000,recT0=0,cntStart=0,beat=0.6,bb=8,schedT=0,lastBeatI=-1,trail=[],autoStop=0;
+/* ================= RECORDING: a popup under the stage (meter, tempo); the stage shows your waveform and the metronome's beats ================= */
+const REC=(()=>{const pop=$('#recPop');let on=false,stream=null,src=null,proc=null,sink=null,state='idle',pcm=[],sr=48000,recT0=0,mStart=0,beat=0.6,bb=8,schedT=0,autoStop=0,peaks=[],clickG=null;
   const cfg={meter:S.recMeter??8,bpm:S.recBpm||100};
-  // a light pitch tracker for the live view (YIN on a downsampled block)
-  function pitchOf(x,rate){const ds=3,n=Math.floor(x.length/ds),y=new Float32Array(n);let e=0;for(let i=0;i<n;i++){const v=(x[i*ds]+x[i*ds+1]+x[i*ds+2])/3;y[i]=v;e+=v*v;}
-    const rms=Math.sqrt(e/n);if(rms<0.012)return[0,rms];const fr=rate/ds,tmin=Math.floor(fr/900),tmax=Math.min(Math.floor(fr/70),Math.floor(n/2)),Wn=n-tmax,d=new Float32Array(tmax+1);let run=0,best=-1;
-    for(let t=1;t<=tmax;t++){let s2=0;for(let i=0;i<Wn;i++){const q=y[i]-y[i+t];s2+=q*q;}run+=s2;d[t]=s2*t/(run||1);if(t>=tmin&&best<0&&d[t]<0.15){best=t;}}
-    if(best<0)return[0,rms];while(best+1<=tmax&&d[best+1]<d[best])best++;const a=d[best-1],c_=d[best+1]||d[best],den=a-2*d[best]+c_,sh=den?0.5*(a-c_)/den:0;const f=fr/(best+sh);return[69+12*Math.log2(f/440),rms];}
   function setUI(){$$('#segRecMeter button').forEach(x=>x.classList.toggle('sel',+x.dataset.v===cfg.meter));$('#recTempoRow').style.display=cfg.meter?'':'none';$('#recBpmVal').textContent=cfg.bpm;
-    $('#recMeterD').textContent=cfg.meter?tr('recHintBeat'):tr('recHintAuto');const n=cfg.meter?cfg.meter/2:0;$('#recBeat').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i?'':'one'}"></i>`).join('');}
-  async function open(){if(on)return;stopPlay();if(typeof chk!=='undefined'&&chk.on)chkStop();const ac=ensureAC();if(!ac)return;on=true;state='idle';trail=[];pcm=[];closeSheets();el.classList.remove('hidden');setUI();
-    $('#recOpts').classList.remove('hidden');$('#recGo').classList.remove('stop');$('#recGo').textContent=tr('recGo');$('#recMsg').textContent=tr('recMic');
+    if(state==='idle')$('#recMsg').textContent=stream?(cfg.meter?tr('recHintBeat'):tr('recHintAuto')):tr('recMic');}
+  async function open(){if(on)return;stopPlay();if(typeof chk!=='undefined'&&chk.on)chkStop();if(st.edit)exitEdit&&exitEdit();const ac=ensureAC();if(!ac)return;on=true;state='idle';peaks=[];pcm=[];closeSheets();
+    pop.classList.remove('hidden');$('#recOpts').classList.remove('hidden');$('#recGo').classList.remove('stop');$('#recGo').textContent=tr('recGo');$('#recBtn').classList.add('rec');setUI();
+    requestAnimationFrame(()=>pop.scrollIntoView({block:'nearest',behavior:'smooth'}));
     try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){close();ui('deny');toast(tr('noMic'),4200);$('#recBtn').classList.add('locked');$('#recBtn').dataset.why='noMic';return;}
-    if(!on){stream.getTracks().forEach(t=>t.stop());return;}
-    sr=ac.sampleRate;src=ac.createMediaStreamSource(stream);proc=ac.createScriptProcessor(2048,1,1);sink=ac.createGain();sink.gain.value=0;src.connect(proc);proc.connect(sink);sink.connect(ac.destination);
-    proc.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),tEnd=ac.currentTime,tStart=tEnd-x.length/sr;
-      if(state==='count'||state==='rec'){if(!pcm.length)recT0=tStart;pcm.push(new Float32Array(x));}
-      const[m,rms]=pitchOf(x,sr);trail.push({t:tStart+x.length/sr/2,m,rms,live:state==='rec'||state==='count'});if(trail.length>400)trail.shift();};
-    $('#recMsg').textContent=tr('recHint');loop();}
+    if(!on){stream.getTracks().forEach(t=>t.stop());stream=null;return;}
+    sr=ac.sampleRate;src=ac.createMediaStreamSource(stream);proc=ac.createScriptProcessor(1024,1,1);sink=ac.createGain();sink.gain.value=0;src.connect(proc);proc.connect(sink);sink.connect(ac.destination);
+    proc.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),tEnd=ac.currentTime;if(state==='rec'){if(!pcm.length)recT0=tEnd-x.length/sr;pcm.push(new Float32Array(x));}
+      // waveform for the stage: min/max per 256 samples
+      for(let i=0;i<x.length;i+=256){let mn=1,mx=-1;for(let j=i;j<i+256&&j<x.length;j++){const v=x[j];if(v<mn)mn=v;if(v>mx)mx=v;}peaks.push([tEnd-(x.length-i)/sr,mn,mx,state==='rec']);}
+      if(peaks.length>2400)peaks.splice(0,peaks.length-2400);};
+    setUI();}
   function meter(v){if(state!=='idle')return;cfg.meter=v;S.recMeter=v;save();setUI();}
   function bpm(d){if(state!=='idle')return;cfg.bpm=clamp(cfg.bpm+d,60,160);S.recBpm=cfg.bpm;save();setUI();}
-  function go(){if(!on||!src)return;if(state==='count'||state==='rec'){stop();return;}const ac=AC;pcm=[];bb=cfg.meter||8;$('#recOpts').classList.add('hidden');$('#recGo').classList.add('stop');$('#recGo').textContent=tr('recStopB');
-    if(cfg.meter){beat=60/cfg.bpm;cntStart=ac.currentTime+0.25;schedT=cntStart;lastBeatI=-1;state='count';}else{state='rec';cntStart=ac.currentTime;}
-    autoStop=cntStart+(cfg.meter?bb/2*beat:0)+30;}
-  function schedule(){// metronome: one bar of count-in, then keeps time while you hum; the first beat of each bar is higher
-    const ac=AC,n=bb/2;while(schedT<ac.currentTime+0.2){const i=Math.round((schedT-cntStart)/beat);tick(schedT,i%n===0?0.5:0.28,i%n===0?4200:2600);schedT+=beat;}}
-  function loop(){if(!on)return;raf=requestAnimationFrame(loop);const ac=AC,now=ac.currentTime;
-    if((state==='count'||state==='rec')&&cfg.meter){schedule();const bi=Math.floor((now-cntStart)/beat),n=bb/2,cntEnd=cntStart+n*beat;if(now>=cntEnd&&state==='count')state='rec';
-      if(bi!==lastBeatI&&bi>=0){lastBeatI=bi;$$('#recBeat i').forEach((d,k)=>{d.classList.toggle('on',k===bi%n);d.classList.toggle('cnt',now<cntEnd);});}
-      const el_=Math.max(0,now-cntEnd);$('#recMsg').innerHTML=now<cntEnd?tr('recCount',(bi%n)+1):tr('recSing','0:'+String(Math.floor(el_)).padStart(2,'0'));}
-    else if(state==='rec')$('#recMsg').innerHTML=tr('recFree','0:'+String(Math.floor(now-cntStart)).padStart(2,'0'));
-    if(state!=='idle'&&now>=autoStop)stop();draw(now);}
-  function draw(now){const D=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*D),H=Math.round(cv.clientHeight*D);if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
-    const c=cv.getContext('2d');c.fillStyle='#0d0c20';c.fillRect(0,0,W,H);const span=5,ph=W*0.72,pps=ph/(span*0.72),X=t=>ph-(now-t)*pps;
-    const vm=trail.filter(p=>p.m>0&&now-p.t<span).map(p=>p.m).sort((a,b)=>a-b),mid=vm.length?vm[vm.length>>1]:62,lo=Math.round(mid)-10,hi=lo+20,top=H*0.08,bot=H*0.94,Y=m=>bot-(m-lo)/(hi-lo)*(bot-top);
-    // semitone grid, a brighter line on every C
-    for(let m=lo;m<=hi;m++){c.fillStyle=((m%12)+12)%12===0?'rgba(170,166,216,.22)':'rgba(170,166,216,.07)';c.fillRect(0,Math.round(Y(m)),W,Math.max(1,Math.round(D)));}
-    // beats and bars from the metronome; the count-in bar is shaded
-    if(state!=='idle'&&cfg.meter){const n=bb/2,cntEnd=cntStart+n*beat;c.fillStyle='rgba(255,210,63,.07)';c.fillRect(X(cntStart),0,n*beat*pps,H);
-      for(let i=Math.floor((now-span-cntStart)/beat);i<=Math.ceil((now+span*0.4-cntStart)/beat);i++){if(i<0)continue;const x=Math.round(X(cntStart+i*beat));c.fillStyle=i%n===0?'rgba(255,210,63,.55)':'rgba(255,210,63,.18)';c.fillRect(x,0,Math.max(1,Math.round((i%n===0?2:1)*D)),H);}}
-    // your pitch: dim while just listening, bright once recording
-    const bh=Math.max(4,Math.round(6*D)),seg=2048/sr*pps+1;
-    trail.forEach(p=>{if(!(p.m>0)||now-p.t>span)return;const x=Math.round(X(p.t)-seg/2),y=Math.round(Y(clamp(p.m,lo,hi))-bh/2);c.fillStyle=p.live?'#ffd23f':'rgba(243,240,255,.35)';c.fillRect(x,y,Math.ceil(seg),bh);});
-    const last=trail[trail.length-1];if(last&&last.m>0&&now-last.t<0.2){c.fillStyle='#f3f0ff';c.fillRect(Math.round(ph-bh),Math.round(Y(clamp(last.m,lo,hi))-bh),bh*2,bh*2);}
-    c.fillStyle='rgba(243,240,255,.6)';c.fillRect(Math.round(ph),0,Math.max(1,Math.round(D)),H);}
-  function release(){cancelAnimationFrame(raf);try{proc&&(proc.onaudioprocess=null);src&&src.disconnect();proc&&proc.disconnect();sink&&sink.disconnect();}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());stream=src=proc=sink=null;}
+  // the metronome: a short wooden tock, louder and clearer than the UI ticks, the first beat of each bar higher
+  function click(t,acc){const ac=AC;if(!clickG){clickG=ac.createGain();clickG.gain.value=1;clickG.connect(ac.destination);}
+    const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(acc?1760:1320,t);o.frequency.exponentialRampToValueAtTime(acc?1500:1100,t+0.05);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.9:0.6,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);o.connect(g);g.connect(clickG);o.start(t);o.stop(t+0.08);
+    tick(t,acc?0.5:0.35,3500);}
+  function go(){if(!on||!src)return;if(state==='rec'){stop();return;}const ac=AC;pcm=[];bb=cfg.meter||8;state='rec';$('#recOpts').classList.add('hidden');$('#recGo').classList.add('stop');$('#recGo').textContent=tr('recStopB');
+    mStart=ac.currentTime+0.12;schedT=mStart;beat=60/cfg.bpm;autoStop=mStart+30;}
+  function frame(){if(!on)return false;const now=AC.currentTime;
+    if(state==='rec'){if(cfg.meter){while(schedT<now+0.2){const i=Math.round((schedT-mStart)/beat);click(schedT,i%(bb/2)===0);schedT+=beat;}}
+      const el_='0:'+String(Math.max(0,Math.floor(now-mStart))).padStart(2,'0');$('#recMsg').innerHTML=cfg.meter?tr('recNow',el_):tr('recFree',el_);if(now>=autoStop)stop();}
+    draw(now);return true;}
+  function draw(now){const c=cx,W=CW,H=CH;if(!W||!H)return;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#0d0c20';c.fillRect(0,0,W,H);
+    const span=4,ph=W*0.86,pps=ph/span,X=t=>ph-(now-t)*pps,mid=H*0.58,amp=H*0.36;
+    c.fillStyle='rgba(170,166,216,.12)';c.fillRect(0,Math.round(mid),W,1);
+    // metronome: beat lines scroll with the waveform; bar lines brighter; the current beat lights up at the top
+    if(state==='rec'&&cfg.meter){const n=bb/2;for(let i=Math.max(0,Math.floor((now-span-mStart)/beat));mStart+i*beat<=now+0.6;i++){const x=Math.round(X(mStart+i*beat));c.fillStyle=i%n===0?'rgba(255,210,63,.6)':'rgba(255,210,63,.2)';c.fillRect(x,0,i%n===0?2:1,H);
+        if(i%n===0){c.fillStyle='rgba(255,210,63,.75)';c.font='11px "Press Start 2P",monospace';c.fillText(String(Math.floor(i/n)+1),x+4,H-8);}}
+      const bi=Math.floor((now-mStart)/beat),fresh=now-(mStart+bi*beat);if(bi>=0){const sz=Math.min(26,W/14),gap=8,x0=12,y0=10;
+        for(let k=0;k<n;k++){const lit=k===bi%n;c.fillStyle=lit?(k===0?'#ffd23f':'#f3f0ff'):'rgba(170,166,216,.25)';const g=lit&&fresh<0.12?3:0;c.fillRect(x0+k*(sz+gap)-g,y0-g,sz+g*2,sz+g*2);}}}
+    // your voice as a waveform: grey before you start, yellow while recording
+    const bw=Math.max(1,256/sr*pps);for(const[t,mn,mx,r]of peaks){if(now-t>span)continue;const x=X(t),h1=Math.max(1,(mx-mn)*amp*1.6);c.fillStyle=r?'#ffd23f':'rgba(243,240,255,.3)';c.fillRect(Math.round(x),Math.round(mid-mx*amp*1.6),Math.ceil(bw),Math.round(h1));}
+    c.fillStyle='rgba(243,240,255,.55)';c.fillRect(Math.round(ph),0,1,H);
+    if(state==='rec'){c.fillStyle='#ff5a4e';c.beginPath();c.arc(W-16,16,6,0,6.283);c.fill();}}
+  function release(){try{proc&&(proc.onaudioprocess=null);src&&src.disconnect();proc&&proc.disconnect();sink&&sink.disconnect();}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());stream=src=proc=sink=null;}
   function wav(chunks){const n=chunks.reduce((a,b)=>a+b.length,0),buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s_)=>{for(let i=0;i<s_.length;i++)v.setUint8(o+i,s_.charCodeAt(i));};
     w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
     let o=44;for(const ch of chunks)for(let i=0;i<ch.length;i++){v.setInt16(o,Math.max(-1,Math.min(1,ch[i]))*32767,true);o+=2;}return buf;}
-  function stop(){if(state==='idle')return;const was=state,chunks=pcm,meterOn=!!cfg.meter,opt=meterOn?{bpm:cfg.bpm,bb,bar0:Math.max(0,cntStart+bb/2*beat-recT0)}:null;state='idle';on=false;release();el.classList.add('hidden');
-    if(!chunks.length||(meterOn&&was==='count')){ui('back');return;}
-    // drop the count-in bar from the take (keeps the timing: bar 1 then starts at 0)
-    let skip=0;if(meterOn){skip=Math.max(0,Math.floor((opt.bar0-0.05)*sr));opt.bar0-=skip/sr;}
-    let flat=[],cut=skip;for(const ch of chunks){if(cut>=ch.length){cut-=ch.length;continue;}flat.push(cut?ch.subarray(cut):ch);cut=0;}
-    analyzeAudio(wav(flat),tr('recTag'),opt);}
-  function close(){if(state!=='idle'){state='idle';}on=false;release();el.classList.add('hidden');}
-  return{open,close,go,meter,bpm,get state(){return state;},_test:{pitchOf,wav}};})();
+  function hide(){on=false;release();pop.classList.add('hidden');$('#recBtn').classList.remove('rec');state='idle';drawStatic();}
+  function stop(){if(state!=='rec')return;const chunks=pcm,opt=cfg.meter?{bpm:cfg.bpm,bb,bar0:Math.max(0,mStart-recT0)}:null;hide();
+    if(!chunks.length){ui('back');return;}analyzeAudio(wav(chunks),tr('recTag'),opt);}
+  function close(){hide();}
+  return{open,close,go,meter,bpm,frame,get active(){return on;},get state(){return state;},_test:{wav}};})();
 
 /* ================= DRAWING ================= */
 const cv_=$('#cv'),cx=cv_.getContext('2d');let CW=0,CH=0,DPR=1;
@@ -1454,7 +1440,7 @@ const TL=(()=>{const cv=$('#tlogo'),IMP=[];let gl=null,u={},tex=null,ok=false,n=
   cv.addEventListener('click',e=>e.stopPropagation());
   return{draw,hit,setNose:(x,y,s)=>{nose=[x,y,s];},get ok(){return ok;},get fb(){return fb;}};})();
 let wasPlaying=false;
-function loop(){requestAnimationFrame(loop);noseTick();if(!$('#title').classList.contains('hidden'))tnTick();else TN.last=0;if(!$('#app').classList.contains('hidden')){$('#srcTag').style.visibility=(st.playing&&st.playing!=='mel'&&!st.edit)?'hidden':'visible';if(st.edit||st.playing==='mel'){drawStatic();wasPlaying=!!st.playing;}else if(st.playing){drawLive();wasPlaying=true;}else if(wasPlaying){wasPlaying=false;drawStatic();}}
+function loop(){requestAnimationFrame(loop);noseTick();if(!$('#title').classList.contains('hidden'))tnTick();else TN.last=0;if(!$('#app').classList.contains('hidden')&&REC.active){REC.frame();$('#srcTag').style.visibility='hidden';}else if(!$('#app').classList.contains('hidden')){$('#srcTag').style.visibility=(st.playing&&st.playing!=='mel'&&!st.edit)?'hidden':'visible';if(st.edit||st.playing==='mel'){drawStatic();wasPlaying=!!st.playing;}else if(st.playing){drawLive();wasPlaying=true;}else if(wasPlaying){wasPlaying=false;drawStatic();}}
   if(!$('#title').classList.contains('hidden')){drawTitle();TL.draw();}}
 let tt0=performance.now();
 function drawTitle(){const c=$('#tcv').getContext('2d'),w=innerWidth,h=innerHeight;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);
